@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagrama de flujo Almacén</title>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ startOnLoad: true });
+    </script>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            background-color: #f0f0f0;
+        }
+        #diagram-container {
+            width: 95vw;
+            height: 80vh;
+            overflow: auto; /* Activa las barras de desplazamiento (vertical y horizontal si es necesario) */
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #ffffff;
+        }
+        .mermaid {
+            background-color: #f9f9f9;
+            padding: 20px;
+            min-width: 100%;
+            min-height: 100%;
+        }
+        .mermaid .subgraph-title {
+            font-size: 20px !important;
+            font-weight: bold !important;
+            fill: #333 !important;
+        }
+    </style>
+</head>
+<body>
+    <h1>Diagrama de flujo Almacén</h1>
+    
+    <div id="diagram-container">
+        <div class="mermaid">
+        graph TD
+            subgraph "Solicitante"
+                A1["Inicio: Necesidad de material"] --> B1;
+                A3["Usuario elabora requisición de compra"];
+                A3 --> D1_A["Coordinador de CC valida requisición"];
+            end
+
+            subgraph "Almacén"
+                B1["Verifica existencias"];
+                B1 --> B2{"¿Existencias Suficientes?"};
+                B2 -- "Sí" --> B3["Elabora Vale de Salida y suministra material"];
+                B3 --> Z1["Fin"];
+                F1["Recibe insumos, verifica OC, factura, calidad"];
+                F1 --> F2{"¿Material conforme y doc. completa?"};
+                F2 -- "Sí" --> F3["Registra recepción, clasifica y almacena"];
+                F3 --> F4["Notifica a Comprador y Usuario sobre llegada"];
+                F4 --> Z1;
+                F2 -- "No" --> F5["Identifica como 'No Conforme' y notifica a Jefes para reclamo"];
+                F5 --> Z1;
+            end
+
+            subgraph "Compras"
+                D2_pre["Comprador verifica requisiciones pendientes"];
+                D2_pre --> D3_pre{"¿Hay requisición de suministro pendiente?"};
+                D3_pre -- "Sí" --> D4_pre["Notifica a Almacén y al solicitante"];
+                D4_pre --> E1;
+                D3_pre -- "No" --> A3;
+                D2["Comprador verifica requisiciones (post-validación)"];
+                D2 --> D3{"¿Requisición completa y comprensible?"};
+                D3 -- "Sí" --> D4["Comprador verifica stock nuevamente"];
+                D4 --> D5{"¿Hay stock?"};
+                D5 -- "Sí" --> B3;
+                D5 -- "No" --> E1["Solicita cotizaciones y elabora cuadro comparativo"];
+                E1 --> E2["Solicita aprobación de compra a Gerencia"];
+                E2 --> E3_OC["Genera Orden de Compra (OC) y notifica a Almacén"];
+            end
+
+            Z1([Fin]);
+
+            %% Conexiones entre carriles
+            B2 -- "No" --> D2_pre;
+            D1_A --> D2;
+            E3_OC --> F1;
+
+            %% Estilos
+            style A1 fill:#c9ffc9,stroke:#333,stroke-width:2px
+            style Z1 fill:#ffc9c9,stroke:#333,stroke-width:2px
+        </div>
+    </div>
+
+</body>
+</html>
